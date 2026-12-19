@@ -40,6 +40,8 @@ header .logo{width:40px;height:40px;flex:none}
 header b{font-size:26px;font-stretch:68%;font-weight:800;line-height:1.1}
 header small{display:block;color:var(--mut);font-size:12px}
 header .sp{flex:1}
+#instBtn{white-space:nowrap;padding-inline:12px;background:var(--acc);color:#14110a;font-weight:700;border-color:transparent}
+#instBtn[hidden]{display:none}
 nav{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;padding:5px;border-radius:99px;background:rgba(20,21,34,.72);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);position:sticky;top:8px;z-index:20}
 nav button{border:0;background:none;border-radius:99px;padding:6px 18px;color:var(--mut);white-space:nowrap}
 nav button.on{background:var(--acc);color:#111018;font-weight:700}
@@ -138,7 +140,7 @@ h2{font-size:22px;font-stretch:70%;font-weight:800;margin-bottom:10px;line-heigh
 <header>
 <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9" transform="rotate(-30 20 20)" fill="none" stroke="var(--acc)" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="var(--ink)"/><circle cx="33" cy="12" r="3.5" fill="var(--acc)"/></svg>
 <div><b id="brand">مَدار</b><small id="dates"></small></div><span class="sp"></span>
-<button id="langBtn" data-a="lang">EN</button><button data-a="palette" aria-label="بحث / Search">⌕</button>
+<button id="instBtn" data-a="install" hidden>تثبيت</button><button id="langBtn" data-a="lang">EN</button><button data-a="palette" aria-label="بحث / Search">⌕</button>
 </header>
 <nav id="tabs"></nav>
 <div id="banner"></div>
@@ -203,7 +205,7 @@ function applyLook(){const th=THEMES[S.theme]||THEMES[0],r=document.documentElem
 let tab='today';
 const TABS=()=>[['today',t('اليوم','Today')],['week',t('الأسبوع','Week')],['year','2027'],['notes',t('الملاحظات','Notes')],['me',t('أنا','Me')]];
 function render(){applyLook();
- $('#brand').textContent=t('مَدار','Madar');$('#langBtn').textContent=t('EN','ع');
+ $('#brand').textContent=t('مَدار','Madar');$('#langBtn').textContent=t('EN','ع');window.instUpdate&&instUpdate();
  const now=new Date();$('#dates').textContent=greg(now)+' · '+hijri(now);
  $('#tabs').innerHTML=TABS().map(([k,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}>${l}</button>`).join('');
  const sx=$('.wk-scroll')?.scrollLeft;
@@ -633,13 +635,16 @@ addEventListener('online',()=>SY.dirty&&syncNow());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.on)syncNow()});
 if(SY.on)setTimeout(()=>syncNow(),600);
 
-let dIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dIP=e;try{render()}catch(_){}});
+let dIP=null;
+const inst_ok=()=>/^https:$/.test(location.protocol)||location.hostname==='localhost';
+const inst_st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.instUpdate=()=>{const b=$('#instBtn');if(!b)return;b.hidden=!(inst_ok()&&!inst_st());b.textContent=t('ثبّت التطبيق','Install app')};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dIP=e;try{render()}catch(_){}});
 addEventListener('appinstalled',()=>{dIP=null;try{render()}catch(_){}});
-ACT.install=async()=>{if(!dIP)return;dIP.prompt();try{await dIP.userChoice}catch(_){}dIP=null;render()};
-window.installCard=()=>{const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(st)return '';
- const ios=/iphone|ipad/i.test(navigator.userAgent);
- if(!dIP&&!ios)return '';
- return `<section class="card"><h2>${t('ثبّت مدار كتطبيق','Install Madar as an app')}</h2>${dIP?`<p class="mut">${t('يفتح بدون شريط المتصفح ويشتغل بدون إنترنت.','Opens without the browser bar and works offline.')}</p><button class="pri" data-a="install">${t('تثبيت التطبيق','Install app')}</button>`:`<p class="mut">${t('في سفاري: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».','In Safari: tap Share, then Add to Home Screen.')}</p>`}</section>`};
+ACT.install=async()=>{if(dIP){const p=dIP;dIP=null;p.prompt();try{await p.userChoice}catch(_){}render();return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ sheet(`<h2>${t('ثبّت مدار كتطبيق','Install Madar as an app')}</h2><p>${ios?t('اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».','Tap Share in Safari, then Add to Home Screen.'):t('من قائمة المتصفح (⋮ أو ⋯) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا ما ظهر الخيار، افتح الموقع في كروم أو سفاري.','Open the browser menu (⋮ or ⋯) and choose Install app or Add to Home Screen. If it is missing, open the site in Chrome or Safari.')}</p><div class="row"><button class="pri" data-a="close">${t('تمام','OK')}</button></div>`)};
+window.installCard=()=>{if(inst_st()||!inst_ok())return '';return `<section class="card"><h2>${t('ثبّت مدار كتطبيق','Install Madar as an app')}</h2><p class="mut">${t('يفتح بدون شريط المتصفح ويشتغل بدون إنترنت.','Opens without the browser bar and works offline.')}</p><button class="pri" data-a="install">${t('تثبيت التطبيق','Install app')}</button></section>`};
 render();
 if(!persistOK)toast(t('الحفظ غير متاح هنا، بياناتك تبقى حتى تغلق الصفحة','Storage unavailable: data lasts until you close this page'));
 if(!S.onboarded&&window.onboard)onboard();
