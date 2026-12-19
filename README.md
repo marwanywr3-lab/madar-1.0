@@ -15,15 +15,17 @@
 ## التشغيل
 افتح `index.html` في أي متصفح حديث. ما يحتاج تثبيت.
 
+**كتطبيق ويب (PWA):** من الموقع المنشور (HTTPS) اضغط «تثبيت التطبيق» في تبويب «أنا»، أو من قائمة المتصفح «تثبيت التطبيق»، وفي آيفون: مشاركة ← «إضافة إلى الشاشة الرئيسية». يشتغل بعدها بدون إنترنت. ملفاته: `manifest.webmanifest` و`sw.js` والأيقونات `icon-*.png`.
+
 ## تفعيل GitHub Pages
 1. أنشئ مستودع جديد في GitHub.
-2. اختر **Add file ← Upload files** وارفع `index.html` و`README.md` و`.gitignore` و`CNAME` ومجلد `worker` في جذر المستودع (الملف المخفي `.gitignore` ممكن ما يظهر في جهازك؛ فعّل عرض الملفات المخفية).
+2. اختر **Add file ← Upload files** وارفع `index.html` و`manifest.webmanifest` و`sw.js` و`README.md` و`.gitignore` و`CNAME` ومجلد `worker` في جذر المستودع (الملف المخفي `.gitignore` ممكن ما يظهر في جهازك؛ فعّل عرض الملفات المخفية).
 3. ادخل **Settings ← Pages**.
 4. في **Source** اختر **Deploy from a branch**، ثم الفرع `main` والمجلد `/ (root)`، واضغط **Save**.
 5. بعد دقيقة أو دقيقتين يظهر الرابط: `https://USERNAME.github.io/REPO/`
 
 ## الحساب والمزامنة (اختياري)
-- الدخول عبر Clerk (إيميل وباسوورد) من دومين `clerk.marwanbarbood.com`، والمزامنة تشتغل من `https://madar.marwanbarbood.com` فقط.
+- الدخول عبر Clerk (إيميل وباسوورد أو Google) من دومين `clerk.marwanbarbood.com`، والمزامنة تشتغل من `https://madar.marwanbarbood.com` فقط.
 - بدون حساب يشتغل المخطط أوفلاين كالمعتاد. عند الدخول تنرفع بياناتك تلقائياً بعد كل تعديل وتنسحب على أجهزتك الثانية.
 - إذا عدّلت على جهازين قبل المزامنة يسألك: أي نسخة تبقى.
 - الخادم: مجلد `worker/` (Cloudflare Worker اسمه `madar-api`) يتحقق من جلسة Clerk ويحفظ في جدول `madar_state` بقاعدة MARWAN's. التوكن `MARWANS_TOKEN` سرّ على الـ Worker فقط ولا يوجد في أي ملف هنا.
@@ -60,9 +62,11 @@ A 2027 life planner in a single HTML file. Works offline: no account, no server,
 ## Run
 Open `index.html` in any modern browser. Nothing to install.
 
+**As a web app (PWA):** from the published HTTPS site, press "Install app" in the Me tab or use the browser's install option; on iPhone use Share, then Add to Home Screen. It then works offline. Files: `manifest.webmanifest`, `sw.js`, `icon-*.png`.
+
 ## Enable GitHub Pages
 1. Create a new GitHub repository.
-2. Choose **Add file → Upload files** and upload `index.html`, `README.md`, `.gitignore`, `CNAME` and `worker/` to the repository root (`.gitignore` is hidden on some systems; show hidden files).
+2. Choose **Add file → Upload files** and upload `index.html`, `manifest.webmanifest`, `sw.js`, the `icon-*.png`, `maskable-512.png`, `apple-touch-icon.png` files, `README.md`, `.gitignore`, `CNAME` and `worker/` to the repository root (`.gitignore` is hidden on some systems; show hidden files).
 3. Open **Settings → Pages**.
 4. Under **Source** choose **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
 5. After a minute or two your site is at `https://USERNAME.github.io/REPO/`

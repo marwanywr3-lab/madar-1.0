@@ -6,6 +6,11 @@
 <meta name="claude:search" content="مَدار: مخطط حياة عربي لسنة 2027 يعمل أوفلاين. يوم وأسبوع وعجلة حياة وأهداف وعادات وملاحظات بتصميم داكن زجاجي. A bilingual 2027 life planner and habit tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0b12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مَدار">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b12'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='7' transform='rotate(-30 16 16)' fill='none' stroke='%23ffb257' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='26' cy='10' r='3' fill='%23ffb257'/%3E%3C/svg%3E">
 <style>
 /* Noto Sans & Noto Sans Arabic (c) The Noto Project Authors, SIL Open Font License 1.1 */
@@ -502,7 +507,7 @@ VIEWS.me=()=>{const acc=S.accent||THEMES[S.theme][5];return `<div class="grid"><
  <section class="card"><h2>${t('أنا','Me')}</h2><label class="mut">${t('الاسم','Name')}<input data-c="set" data-f="name" value="${esc(S.name)}"></label>
   <div class="row nw" style="margin-top:8px"><label class="grow mut">${t('هدف الماء (أكواب)','Water goal (cups)')}<input type="number" min="1" data-c="set" data-f="waterGoal" value="${S.waterGoal}"></label><label class="grow mut">${t('هدف القراءة (صفحة)','Reading goal (pages)')}<input type="number" min="1" data-c="set" data-f="pagesGoal" value="${S.pagesGoal}"></label></div>
   <div class="row" style="margin-top:12px"><button data-a="lang">${t('English','العربية')}</button><button data-a="prayers">${t('أوقات الصلاة','Prayer times')}</button><button data-a="review">${t('مراجعة الأسبوع','Weekly review')}</button><button data-a="setup">${t('الإعداد من جديد','Run setup again')}</button></div></section>
- ${window.syncCard?syncCard():''}
+ ${window.installCard?installCard():''}${window.syncCard?syncCard():''}
  <section class="card"><h2>${t('نسخة احتياطية','Backup')}</h2><p class="mut">${S.lastBackup?t('آخر نسخة: ','Last backup: ')+fmt(new Date(S.lastBackup),{day:'numeric',month:'long',year:'numeric'}):t('ما أخذت نسخة بعد. بياناتك محفوظة في هذا المتصفح بس.','No backup yet. Your data lives only in this browser.')}</p>
   <div class="row"><button class="pri" data-a="exportFile">${t('نزّل ملف JSON','Download JSON')}</button><button data-a="exportText">${t('انسخها كنص','Copy as text')}</button></div>
   <label class="mut" style="display:block;margin-top:12px">${t('استيراد من ملف','Import from file')}<input type="file" accept=".json,application/json" data-c="importFile"></label>
@@ -623,14 +628,24 @@ ACT.syNow=()=>syncNow();
 ACT.syOut=async()=>{try{await window.Clerk?.signOut()}catch(e){}SY={};sySave();mark('off');render()};
 window.syncCard=()=>{const st={off:'',busy:t('جاري المزامنة…','Syncing…'),ok:t('محدّث','Up to date'),wait:syMsg,err:t('تعذّرت المزامنة','Sync failed')+(syMsg?': '+syMsg:''),auth:t('انتهت الجلسة، سجّل دخول من جديد','Session expired, sign in again'),conflict:t('بانتظار قرارك','Waiting for your choice')}[syState]||'';
  return `<section class="card"><h2>${t('الحساب والمزامنة','Account and sync')}</h2>${SY.on?`<p id="syBadge">${esc(SY.email||'')}<br><span class="mut">${st}</span></p><div class="row"><button class="pri" data-a="syNow">${t('زامن الآن','Sync now')}</button><button data-a="syOut">${t('تسجيل الخروج','Sign out')}</button></div>`
- :`<p class="mut">${syOK()?t('سجّل دخول بإيميلك وباسوردك لتتزامن بياناتك بين أجهزتك. بدون حساب يظل كل شي محفوظ على هذا الجهاز.','Sign in to sync across devices. Without an account everything stays on this device.'):t('المزامنة تشتغل من madar.marwanbarbood.com فقط.','Sync works from madar.marwanbarbood.com only.')}</p><button class="pri" data-a="syLogin">${t('تسجيل الدخول','Sign in')}</button>`}</section>`};
+ :`<p class="mut">${syOK()?t('سجّل دخول بإيميلك أو بحساب Google لتتزامن بياناتك بين أجهزتك. بدون حساب يظل كل شي محفوظ على هذا الجهاز.','Sign in with email or Google to sync across devices. Without an account everything stays on this device.'):t('المزامنة تشتغل من madar.marwanbarbood.com فقط.','Sync works from madar.marwanbarbood.com only.')}</p><button class="pri" data-a="syLogin">${t('تسجيل الدخول','Sign in')}</button>`}</section>`};
 addEventListener('online',()=>SY.dirty&&syncNow());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.on)syncNow()});
 if(SY.on)setTimeout(()=>syncNow(),600);
+
+let dIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dIP=e;try{render()}catch(_){}});
+addEventListener('appinstalled',()=>{dIP=null;try{render()}catch(_){}});
+ACT.install=async()=>{if(!dIP)return;dIP.prompt();try{await dIP.userChoice}catch(_){}dIP=null;render()};
+window.installCard=()=>{const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(st)return '';
+ const ios=/iphone|ipad/i.test(navigator.userAgent);
+ if(!dIP&&!ios)return '';
+ return `<section class="card"><h2>${t('ثبّت مدار كتطبيق','Install Madar as an app')}</h2>${dIP?`<p class="mut">${t('يفتح بدون شريط المتصفح ويشتغل بدون إنترنت.','Opens without the browser bar and works offline.')}</p><button class="pri" data-a="install">${t('تثبيت التطبيق','Install app')}</button>`:`<p class="mut">${t('في سفاري: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».','In Safari: tap Share, then Add to Home Screen.')}</p>`}</section>`};
 render();
 if(!persistOK)toast(t('الحفظ غير متاح هنا، بياناتك تبقى حتى تغلق الصفحة','Storage unavailable: data lasts until you close this page'));
 if(!S.onboarded&&window.onboard)onboard();
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
+
+try{if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.protocol+'//'+location.hostname)&&location.hostname!==''){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}}catch(e){}
 </script>
 </body>
 </html>
